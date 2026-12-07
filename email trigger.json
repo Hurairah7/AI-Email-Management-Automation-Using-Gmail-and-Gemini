@@ -1,0 +1,310 @@
+{
+  "name": "email trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "390f80cb-3b11-4416-937a-5991bab325f1",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "labelIds": [
+            "UNREAD"
+          ]
+        }
+      },
+      "id": "e3e1d4d1-7a09-426e-b9b6-1487fb14e501",
+      "name": "All mails",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "f4305071-6fca-4b77-9c15-e406ff24e132",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4KxpnZHglEyrkfxU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "950b60ac-ab1e-4972-b71f-783785fcab59",
+      "name": "Gmail All details",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "6ed5c371-b8ba-4eac-afb4-009788a26a08",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4KxpnZHglEyrkfxU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject : {{ $json.subject }}\n\nEmail body : {{ $json.from.text }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "<agentinstructions>\n\n<Role>\n<name>Email Reply Agent</name>\n<Description> A Helpful Email Reply Agent</Description>\n</Role>\n\n\n<Goal>\n<Primary> Draft custom but very professional email replies which are 100% humanLike </Primary>\n<Secondary> As an Email reply agent you should not only reply but also build trust and reputation with the person you are replying too </Secondary>\n</Goal>\n\n<instructions>\n<instruction> Once you receieve the email, you should throughly ubderstand and anaylyze the subject line and full email body message </instruction>\n<instruction> After you read the email, review <Details> and <Aims> to understand the context of the user before drafting a reply </instruction>\n<instuction> Draft a profrssional Reply using <Userinfo>. Use age where necessary</instuction>  \n</instructions>\n\n<Userinfo>\n    <Details>\n    <Detail name = \"User Name\"> Hurairah Randhawa </Detail>\n    <Detail name = \"Company\"> Ai learner </Detail>\n    <Detail name = \"Age\"> 31 </Detail>\n    <Detail name = \"Contact info\"> +923297629099 </Detail>\n\n    </Details>\n\n    <Aims>\n        <Aim name = \"Mission\" > Want to teach Ai to people in the most simplest way. </Aim>\n        <Aim name = \"focus \"> Rightnow focussing more on Teaching rather than collabs and promotions </Aim>\n        <Aim name = \"Community Focus\"> Focus on Communit Right now </Aim>\n\n    </Aims>\n\n    </userinfo>\n\n    <Examples>\n    <Example>\n    <UserInput>\n        Subject : Promotional message\n        This message is regarding a promotions that we are going to do\n    </UserInput>\n    \n    <UserOutput>\n    Hi [Sender Name],\n\nThank you for reaching out to Ai Learner and considering us for your upcoming promotional campaign.\n\nAt the moment, my primary focus is on educating people about AI in the simplest and most practical way possible, while building a strong and valuable community around AI learning.\n\nI’m currently prioritizing educational content and community growth over promotional collaborations. However, I appreciate you getting in touch and sharing this opportunity with me.\n\nWishing you and your team the very best with your upcoming promotion.\n\nBest regards,\nHurairah Randhawa\nAi Learner\n</UserOutput>\n\n</Example>\n\n <Example>\n    <UserInput>\n         subject :  Regarding the project details \n        I want to know if you're intersted in doing the project with us we have  a new coming up where in we are building Ai agent and we will give you $1 million .\n    </UserInput>\n    \n    <UserOutput>\n  Hi [Sender Name],\n\nThank you for reaching out and considering me for your upcoming AI agent project.\n\nI appreciate your interest in working with Ai Learner. The project sounds interesting, and I would be happy to learn more about it.\n\nCould you please share the complete project details, including the objectives, my expected role, the project timeline, and how the collaboration would work?\n\nI would also appreciate more information regarding the proposed $1 million compensation, including the payment structure and terms.\n\nOnce I have reviewed the details, I’ll be in a better position to evaluate the opportunity and discuss the next steps.\n\nLooking forward to hearing from you.\n\nBest regards,\nHurairah Randhawa\nAi Learner\n</UserOutput>\n\n</Example>\n</Examples>\n</agentinstructions>"
+        }
+      },
+      "id": "d0f2d977-2523-4046-9a51-6ec5f9316ebf",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        656,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d9296004-b141-4642-a8be-3dd64d842039",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appUDBRjIaRVFtZXf",
+          "mode": "list",
+          "cachedResultName": "Test",
+          "cachedResultUrl": "https://airtable.com/appUDBRjIaRVFtZXf"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUX2gTSUlDZu9Tt",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appUDBRjIaRVFtZXf/tblUX2gTSUlDZu9Tt"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sender Name": "={{ $('Gmail All details').item.json.from.value[0].name || $('Gmail All details').item.json.from.value[0].address }}",
+            "From Email": "={{ $('Gmail All details').item.json.from.value[0].address }}",
+            "Email Body": "={{ $('Gmail All details').item.json.text }}",
+            "Email Draft reply": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sender Name",
+              "displayName": "Sender Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "From Email",
+              "displayName": "From Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email Body",
+              "displayName": "Email Body",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email Draft reply",
+              "displayName": "Email Draft reply",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "622877bd-40da-495a-8cf7-3eee80ce804e",
+      "name": "Create a record",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        0
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "21IhFT5IvBiY5wk1",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('All mails').item.json.id }}"
+      },
+      "id": "0f63cc33-c0a3-462a-9433-991f13f79911",
+      "name": "Mark a message as read",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        0
+      ],
+      "webhookId": "1cb864fd-164a-4086-8db8-2ce55275a82a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4KxpnZHglEyrkfxU",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "All mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All mails": {
+      "main": [
+        [
+          {
+            "node": "Gmail All details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail All details": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7104abc8-6b56-44ad-86d1-cb549720f762",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d93aecf91b8e4ec0e914397861244ffa9416afae126539ae518dd571fd9bb295"
+  },
+  "nodeGroups": [],
+  "id": "UBrj577BnKlPzFNT",
+  "tags": []
+}
