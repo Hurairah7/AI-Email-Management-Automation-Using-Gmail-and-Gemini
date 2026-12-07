@@ -1,0 +1,2 @@
+# AI-Email-Management-Automation-Using-Gmail-and-Gemini
+Built an automated Gmail processing workflow using n8n and Google Gemini. It checks incoming unread emails, retrieves full message details, and uses an AI Agent to analyze the content. The workflow stores processed information in Airtable and marks each email as read, helping organize inbox tasks and reduce manual email handling with less effort.!
